@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PhoneShop NEON" />
+  <title>PhoneShop Sales &amp; Inventory Manager — Neon Edition</title>
+
+  <!-- Inline PWA Manifest for Android Chrome & iOS Safari -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22PhoneShop%20Sales%20%26%20Inventory%20Manager%20%E2%80%94%20Neon%20Edition%22%2C%22short_name%22%3A%22PhoneShop%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070B14%22%2C%22theme_color%22%3A%22%23070B14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2740%27%2520fill%3D%27%2523070B14%27%2F%253E%253Crect%2520x%3D%2756%27%2520y%3D%2724%27%2520width%3D%2780%27%2520height%3D%27144%27%2520rx%3D%2716%27%2520fill%3D%27none%27%2520stroke%3D%27%252300F0FF%27%2520stroke-width%3D%2712%27%2F%253E%253Ccircle%2520cx%3D%2796%27%2520cy%3D%27144%27%2520r%3D%277%27%2520fill%3D%27%252300FF9D%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            obsidian: '#070B14',
+            panel: '#0F172A',
+            cyanNeon: '#00F0FF',
+            emeraldNeon: '#00FF9D',
+            violetNeon: '#A855F7',
+            amberNeon: '#FFB020',
+            roseNeon: '#FF3B6B'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #070B14;
+      color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(0, 255, 157, 0.06), transparent 42%);
+      background-attachment: fixed;
+    }
+    .font-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    .neon-cyan { border-color: rgba(0, 240, 255, 0.36); box-shadow: 0 0 20px rgba(0, 240, 255, 0.09); }
+    .neon-emerald { border-color: rgba(0, 255, 157, 0.36); box-shadow: 0 0 20px rgba(0, 255, 157, 0.09); }
+    .neon-violet { border-color: rgba(168, 85, 247, 0.36); box-shadow: 0 0 20px rgba(168, 85, 247, 0.09); }
+    .neon-amber { border-color: rgba(255, 176, 32, 0.36); box-shadow: 0 0 20px rgba(255, 176, 32, 0.09); }
+    .neon-rose { border-color: rgba(255, 59, 107, 0.36); box-shadow: 0 0 20px rgba(255, 59, 107, 0.09); }
+
+    .neon-input {
+      background: rgba(7, 11, 20, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #F8FAFC;
+      min-height: 46px;
+      font-size: 16px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #00F0FF;
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16);
+    }
+    .btn-neon-cyan {
+      background: linear-gradient(135deg, #00F0FF 0%, #0EA5E9 100%);
+      color: #04101B;
+      font-weight: 800;
+      min-height: 48px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.26);
+      transition: transform 0.12s ease;
+    }
+    .btn-neon-cyan:active { transform: scale(0.98); }
+    .btn-neon-emerald {
+      background: linear-gradient(135deg, #00FF9D 0%, #10B981 100%);
+      color: #031910;
+      font-weight: 800;
+      min-height: 48px;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.24);
+      transition: transform 0.12s ease;
+    }
+    .btn-neon-emerald:active { transform: scale(0.98); }
+    .btn-neon-violet {
+      background: linear-gradient(135deg, #A855F7 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      min-height: 48px;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.26);
+      transition: transform 0.12s ease;
+    }
+    .btn-neon-violet:active { transform: scale(0.98); }
+    .btn-neon-amber {
+      background: linear-gradient(135deg, #FFB020 0%, #F59E0B 100%);
+      color: #1A1002;
+      font-weight: 800;
+      min-height: 48px;
+      box-shadow: 0 0 20px rgba(255, 176, 32, 0.24);
+      transition: transform 0.12s ease;
+    }
+    .btn-neon-amber:active { transform: scale(0.98); }
+
+    .safe-top { padding-top: calc(0.65rem + var(--safe-top)); }
+    .safe-bottom { padding-bottom: calc(0.55rem + var(--safe-bottom)); }
+    .main-bottom-pad { padding-bottom: calc(5.8rem + var(--safe-bottom)); }
+    @media (min-width: 768px) {
+      .main-bottom-pad { padding-bottom: 2.5rem; }
+    }
+
+    .dtab-active {
+      background: rgba(0, 240, 255, 0.14);
+      color: #00F0FF;
+      border-color: rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.16);
+    }
+    .mtab-active { color: #00F0FF; }
+    .mtab-active .mpill {
+      background: rgba(0, 240, 255, 0.16);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.24);
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .status-pulse { animation: pulseDot 2s infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070B14; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 999px; }
+
+    /* Clean Print Styles for Monthly Statement */
+    @media print {
+      body { background: #FFFFFF !important; color: #0F172A !important; }
+      header, nav, .no-print { display: none !important; }
+      #view-reports { display: block !important; }
+      .glass-card {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        color: #0F172A !important;
+      }
+      .text-white, .text-cyan-300, .text-emerald-300, .text-violet-300, .text-sky-300, .text-amber-300, .text-rose-300 {
+        color: #0F172A !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 glass-card border-b border-slate-800/90 safe-top pb-2.5 px-3.5 md:px-6 no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-violet-600 flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(0,240,255,0.35)]">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+            <circle cx="12" cy="18" r="0.8" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">PhoneShop</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">NEON</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">Sales &amp; Inventory Manager &bull; GH&#8373;</p>
+        </div>
+      </div>
+
+      <!-- Desktop 5 Horizontal Pill Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-slate-800">
+        <button type="button" data-tab="dashboard" class="dtab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition cursor-pointer">
+          Dashboard
+        </button>
+        <button type="button" data-tab="sales" class="dtab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+          Sales
+          <span id="dbadge-sales" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-num text-[10px]">40</span>
+        </button>
+        <button type="button" data-tab="stock" class="dtab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+          Stock
+          <span id="dbadge-stock" class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-num text-[10px]">27</span>
+        </button>
+        <button type="button" data-tab="costs" class="dtab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+          Extra Costs
+          <span id="dbadge-costs" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-num text-[10px]">2</span>
+        </button>
+        <button type="button" data-tab="reports" class="dtab-btn px-3 py-2 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white transition cursor-pointer">
+          Reports
+        </button>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Save Status Pill -->
+        <button type="button" id="sync-status-pill" title="Click to retry or view save status" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 cursor-pointer">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 status-pulse"></span>
+          <span id="sync-text" class="hidden sm:inline">Saving...</span>
+        </button>
+        <!-- Explicit Save Now Button -->
+        <button type="button" id="btn-save-now" title="Save all changes now" class="h-10 px-2.5 sm:px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="hidden md:inline">Save Now</span>
+        </button>
+        <!-- Cloud Sync Settings -->
+        <button type="button" id="btn-cloud-settings" title="Cloud Sync Settings" class="h-10 px-2.5 sm:px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <span class="hidden xl:inline">Cloud Sync</span>
+        </button>
+        <!-- WhatsApp Share -->
+        <button type="button" id="btn-header-share" title="Share Monthly Summary" class="h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <span class="hidden lg:inline">Share</span>
+        </button>
+        <!-- Install App -->
+        <button type="button" id="btn-install-app" title="Install App on Phone" class="h-10 px-2.5 sm:px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden lg:inline">Install</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-3.5 md:px-6 pt-4 md:pt-5 main-bottom-pad space-y-6">
+
+    <!-- Storage Warning Banner (Shown ONLY on file://, content://, or when cloud auth is unavailable) -->
+    <div id="storage-warning-banner" class="hidden glass-card neon-amber rounded-2xl p-3.5 md:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+      <div class="flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div class="text-xs text-amber-100 leading-relaxed">
+          <p class="font-bold text-amber-300" id="storage-warning-title">Local-Only Storage Mode</p>
+          <p id="storage-warning-msg" class="text-slate-300 mt-0.5">Changes are saved locally on this device. If you opened this file directly from Downloads, some mobile browsers clear local data on close. Host on <strong>Netlify Drop</strong>, connect <strong>Cloud Sync</strong>, or use <strong>Backup JSON</strong> in Reports.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-banner-cloud" class="min-h-[38px] px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer">Connect Cloud Sync</button>
+        <button type="button" id="btn-dismiss-warning" class="min-h-[38px] px-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">&times;</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: DASHBOARD & MONTHLY STATS ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Month Selector & Quick Actions Bar -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base md:text-lg font-extrabold text-white">Monthly Performance Dashboard</h2>
+          <p class="text-xs text-slate-400">Live sales, extra costs, Jack/Skinny 60/40 net payout &amp; monthly ROI</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label for="dash-month-select" class="text-xs font-semibold text-slate-400 whitespace-nowrap">Reporting Month:</label>
+          <select id="dash-month-select" class="rounded-xl px-3.5 neon-input text-sm font-semibold min-w-[155px]"></select>
+        </div>
+      </div>
+
+      <!-- 7 Monthly KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div class="glass-card neon-cyan rounded-2xl p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Revenue</p>
+          <p id="kpi-revenue" class="mt-1 text-base md:text-lg font-extrabold font-num text-cyan-300">GH&#8373; 0</p>
+          <p id="kpi-units" class="mt-0.5 text-[11px] text-slate-400">0 units sold</p>
+        </div>
+        <div class="glass-card neon-emerald rounded-2xl p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gross Profit</p>
+          <p id="kpi-gross" class="mt-1 text-base md:text-lg font-extrabold font-num text-emerald-300">GH&#8373; 0</p>
+          <p id="kpi-margin" class="mt-0.5 text-[11px] text-emerald-400/85">0.0% margin</p>
+        </div>
+        <div class="glass-card neon-rose rounded-2xl p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Extra Costs</p>
+          <p id="kpi-costs" class="mt-1 text-base md:text-lg font-extrabold font-num text-rose-300">GH&#8373; 0</p>
+          <p id="kpi-costs-break" class="mt-0.5 text-[10px] text-slate-400">T: 0 &bull; C: 0</p>
+        </div>
+        <div class="glass-card neon-emerald rounded-2xl p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net Profit</p>
+          <p id="kpi-net" class="mt-1 text-base md:text-lg font-extrabold font-num text-white">GH&#8373; 0</p>
+          <p class="mt-0.5 text-[10px] text-slate-400">Gross &minus; Extra Costs</p>
+        </div>
+        <div class="glass-card neon-violet rounded-2xl p-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Jack (60% Net)</p>
+          <p id="kpi-jack" class="mt-1 text-base md:text-lg font-extrabold font-num text-violet-300">GH&#8373; 0</p>
+          <p id="kpi-jack-gross" class="mt-0.5 text-[10px] text-slate-400">Gross: GH&#8373; 0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5 border-sky-400/35">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Skinny (40% Net)</p>
+          <p id="kpi-skinny" class="mt-1 text-base md:text-lg font-extrabold font-num text-sky-300">GH&#8373; 0</p>
+          <p id="kpi-skinny-gross" class="mt-0.5 text-[10px] text-slate-400">Gross: GH&#8373; 0</p>
+        </div>
+        <div class="glass-card neon-amber rounded-2xl p-3.5 col-span-2 md:col-span-2 lg:col-span-1">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Monthly ROI</p>
+          <p id="kpi-net-roi" class="mt-1 text-base md:text-lg font-extrabold font-num text-amber-300">0.00%</p>
+          <p id="kpi-gross-roi" class="mt-0.5 text-[10px] text-slate-400">Gross ROI: 0.00%</p>
+        </div>
+      </div>
+
+      <!-- Low Stock Alert Panel + Daily Revenue/Profit Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card neon-amber rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#FFB020]"></span>
+                Low Stock Alerts (&le; <span id="dash-threshold-label">2</span>)
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Tap Restock to replenish immediately</p>
+            </div>
+            <button type="button" data-tab="stock" class="text-xs font-semibold text-cyan-300 hover:underline cursor-pointer">All Stock &rarr;</button>
+          </div>
+          <div id="watchlist-container" class="space-y-2.5 overflow-y-auto max-h-[320px] pr-1 flex-1"></div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 md:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm md:text-base font-bold text-white">Daily Revenue &amp; Profit (<span id="chart-month-label">2026-12</span>)</h3>
+            <span class="text-[11px] font-num text-cyan-300">GH&#8373;</span>
+          </div>
+          <div class="h-64 md:h-72 relative w-full">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month-over-Month Benchmark & ROI Comparison + Agent Leaderboard -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-4 md:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm md:text-base font-bold text-white">Monthly Performance &amp; ROI Comparison</h3>
+              <p class="text-[11px] text-slate-400">Oct &amp; Nov 2026 Excel benchmarks vs. live months</p>
+            </div>
+            <span class="text-[11px] font-num text-amber-300">GH&#8373; / ROI %</span>
+          </div>
+          <div class="h-64 md:h-72 relative w-full">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 md:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm md:text-base font-bold text-white">Agent Sales Leaderboard</h3>
+              <p class="text-[11px] text-slate-400">Selected month revenue &amp; units sold</p>
+            </div>
+            <span class="text-[11px] font-num text-violet-300">Top Agents</span>
+          </div>
+          <div class="h-64 md:h-72 relative w-full">
+            <canvas id="agentChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SALES (RECORD SALE & DATABASE) ==================== -->
+    <section id="view-sales" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Record Agent Sale Form -->
+        <div class="lg:col-span-5 glass-card neon-cyan rounded-2xl p-5 md:p-6">
+          <h2 class="text-base md:text-lg font-bold text-white flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#00F0FF]"></span>
+            Record Agent Sale
+          </h2>
+          <p class="text-xs text-slate-400 mb-4">Deducts 1 unit from live stock &amp; saves immediately to database</p>
+
+          <form id="saleForm" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="sale-date" class="block text-xs font-semibold text-slate-300 mb-1">Sale Date</label>
+                <input type="date" id="sale-date" required class="w-full rounded-xl px-3.5 neon-input" />
+              </div>
+              <div>
+                <label for="sale-agent" class="block text-xs font-semibold text-slate-300 mb-1">Sales Agent</label>
+                <select id="sale-agent" required class="w-full rounded-xl px-3.5 neon-input"></select>
+              </div>
+            </div>
+
+            <div id="custom-agent-wrap" class="hidden">
+              <label for="sale-custom-agent" class="block text-xs font-semibold text-cyan-300 mb-1">New Agent Name</label>
+              <input type="text" id="sale-custom-agent" placeholder="Enter new agent name..." class="w-full rounded-xl px-3.5 neon-input" />
+            </div>
+
+            <div>
+              <label for="sale-model" class="block text-xs font-semibold text-slate-300 mb-1">Phone Model</label>
+              <select id="sale-model" required class="w-full rounded-xl px-3.5 neon-input"></select>
+            </div>
+
+            <!-- Out-of-stock Warning -->
+            <div id="sale-oos-warning" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 p-3 text-xs text-rose-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span><strong>0 units in stock!</strong> Recording this sale will make stock negative.</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="sale-cost" class="block text-xs font-semibold text-slate-300 mb-1">Cost Price (GH&#8373;)</label>
+                <input type="number" step="any" inputmode="decimal" id="sale-cost" required class="w-full rounded-xl px-3.5 font-num neon-input" />
+              </div>
+              <div>
+                <label for="sale-price" class="block text-xs font-semibold text-slate-300 mb-1">Selling Price (GH&#8373;)</label>
+                <input type="number" step="any" inputmode="decimal" id="sale-price" required class="w-full rounded-xl px-3.5 font-num neon-input" />
+              </div>
+            </div>
+
+            <div>
+              <label for="sale-note" class="block text-xs font-semibold text-slate-300 mb-1">Customer / IMEI Note (Optional)</label>
+              <input type="text" id="sale-note" placeholder="e.g. MoMo payment, receipt #108" class="w-full rounded-xl px-3.5 neon-input" />
+            </div>
+
+            <!-- Live Profit Split Preview -->
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p class="text-[10px] uppercase text-slate-400">Profit</p>
+                <p id="prev-profit" class="text-sm font-bold font-num text-emerald-300 mt-0.5">GH&#8373; 0</p>
+              </div>
+              <div class="border-x border-slate-800">
+                <p class="text-[10px] uppercase text-slate-400">Jack (60%)</p>
+                <p id="prev-jack" class="text-sm font-bold font-num text-violet-300 mt-0.5">GH&#8373; 0</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase text-slate-400">Skinny (40%)</p>
+                <p id="prev-skinny" class="text-sm font-bold font-num text-sky-300 mt-0.5">GH&#8373; 0</p>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-xl btn-neon-cyan text-sm md:text-base flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Record Sale &amp; Update Stock
+            </button>
+          </form>
+        </div>
+
+        <!-- Sales Database & Filters -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Sales Database</h3>
+              <p class="text-xs text-slate-400">Starting point: 40 December 2026 sales</p>
+            </div>
+            <button type="button" id="btn-export-sales-csv" class="min-h-[42px] px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-xs font-bold cursor-pointer">
+              Export Sales CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <input type="text" id="filter-search" placeholder="Search..." class="w-full rounded-xl px-3 neon-input text-sm" />
+            <select id="filter-month" class="w-full rounded-xl px-3 neon-input text-sm"></select>
+            <select id="filter-agent" class="w-full rounded-xl px-3 neon-input text-sm"></select>
+            <select id="filter-model" class="w-full rounded-xl px-3 neon-input text-sm"></select>
+          </div>
+
+          <!-- Filtered Summary Bar -->
+          <div class="glass-card rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div><p class="text-[10px] uppercase text-slate-400">Records</p><p id="hist-count" class="font-num font-bold text-white text-sm">0</p></div>
+            <div><p class="text-[10px] uppercase text-slate-400">Revenue</p><p id="hist-rev" class="font-num font-bold text-cyan-300 text-sm">GH&#8373; 0</p></div>
+            <div><p class="text-[10px] uppercase text-slate-400">Gross Profit</p><p id="hist-prof" class="font-num font-bold text-emerald-300 text-sm">GH&#8373; 0</p></div>
+            <div><p class="text-[10px] uppercase text-slate-400">Jack / Skinny</p><p id="hist-split" class="font-num font-bold text-violet-300 text-xs">0 / 0</p></div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-slate-950 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Agent</th>
+                    <th class="py-3 px-3">Model</th>
+                    <th class="py-3 px-3 text-right">Price</th>
+                    <th class="py-3 px-3 text-right">Profit</th>
+                    <th class="py-3 px-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mobile Stacked Cards -->
+          <div id="history-mobile-cards" class="md:hidden space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: STOCK & RESTOCK ==================== -->
+    <section id="view-stock" class="hidden space-y-6">
+      <!-- Top Bar with Customizable Low-Stock Threshold -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-white">Inventory &amp; Restock Control</h2>
+          <p class="text-xs text-slate-400">Manage live stock, restock existing phones, or add new models</p>
+        </div>
+        <div class="flex items-center gap-2.5 bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800">
+          <label for="low-stock-threshold" class="text-xs font-semibold text-amber-300 whitespace-nowrap">Low-Stock Alert &le;</label>
+          <input type="number" id="low-stock-threshold" min="0" max="20" step="1" value="2" class="w-16 rounded-lg px-2 py-1 text-center font-num font-bold bg-slate-900 border border-slate-700 text-white text-sm" />
+        </div>
+      </div>
+
+      <!-- Side-by-Side Forms: Restock Existing + Add New Model -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Form A: Restock Existing Model -->
+        <div id="restock-card" class="glass-card neon-emerald rounded-2xl p-5 md:p-6">
+          <h3 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#00FF9D]"></span>
+            Restock Existing Phone Model
+          </h3>
+          <p class="text-xs text-slate-400 mb-4">Adds to Purchased &amp; Current Stock and logs restock invoice</p>
+          <form id="restockForm" class="space-y-3.5">
+            <div>
+              <label for="restock-model" class="block text-xs font-semibold text-slate-300 mb-1">Select Phone Model</label>
+              <select id="restock-model" required class="w-full rounded-xl px-3.5 neon-input"></select>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="restock-qty" class="block text-xs font-semibold text-slate-300 mb-1">Qty to Add</label>
+                <input type="number" min="1" step="1" inputmode="numeric" id="restock-qty" value="1" required class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+              <div>
+                <label for="restock-cost" class="block text-xs font-semibold text-slate-300 mb-1">Unit Cost (GH&#8373;)</label>
+                <input type="number" step="any" inputmode="decimal" id="restock-cost" required class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+              <div>
+                <label for="restock-price" class="block text-xs font-semibold text-slate-300 mb-1">Sell Price (Opt)</label>
+                <input type="number" step="any" inputmode="decimal" id="restock-price" placeholder="Keep" class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+            </div>
+            <div>
+              <label for="restock-note" class="block text-xs font-semibold text-slate-300 mb-1">Supplier / Invoice Note (Optional)</label>
+              <input type="text" id="restock-note" placeholder="e.g. Circle supplier batch #14" class="w-full rounded-xl px-3.5 neon-input" />
+            </div>
+            <button type="submit" class="w-full rounded-xl btn-neon-emerald text-sm md:text-base cursor-pointer">
+              + Add Stock Units
+            </button>
+          </form>
+        </div>
+
+        <!-- Form B: Add New Phone Model -->
+        <div id="new-model-card" class="glass-card neon-violet rounded-2xl p-5 md:p-6">
+          <h3 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_10px_#A855F7]"></span>
+            Add Brand-New Phone Model
+          </h3>
+          <p class="text-xs text-slate-400 mb-4">Registers a new phone type across inventory &amp; sales dropdowns</p>
+          <form id="newModelForm" class="space-y-3.5">
+            <div>
+              <label for="nm-name" class="block text-xs font-semibold text-slate-300 mb-1">New Model Name</label>
+              <input type="text" id="nm-name" required placeholder="e.g. Samsung A26-128 or Tecno Camon 40" class="w-full rounded-xl px-3.5 neon-input" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="nm-qty" class="block text-xs font-semibold text-slate-300 mb-1">Init Stock</label>
+                <input type="number" min="0" step="1" inputmode="numeric" id="nm-qty" value="1" required class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+              <div>
+                <label for="nm-cost" class="block text-xs font-semibold text-slate-300 mb-1">Cost (GH&#8373;)</label>
+                <input type="number" min="1" step="any" inputmode="decimal" id="nm-cost" required placeholder="1500" class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+              <div>
+                <label for="nm-price" class="block text-xs font-semibold text-slate-300 mb-1">Sell (GH&#8373;)</label>
+                <input type="number" min="1" step="any" inputmode="decimal" id="nm-price" required placeholder="1800" class="w-full rounded-xl px-3 font-num neon-input" />
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Projected Unit Profit &amp; ROI:</span>
+              <span id="nm-preview" class="font-num font-bold text-violet-300">GH&#8373; 0 (0.0% ROI)</span>
+            </div>
+            <button type="submit" class="w-full rounded-xl btn-neon-violet text-sm md:text-base cursor-pointer">
+              + Create &amp; Add Model
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Full Inventory Table (Desktop) -->
+      <div class="hidden md:block glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Live Stock Catalog (<span id="inv-model-count">15</span> Models)</h3>
+          <span id="inv-total-value-badge" class="text-xs font-num text-cyan-300">Retail Value: GH&#8373; 0</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <th class="py-3 px-3.5">Phone Model</th>
+                <th class="py-3 px-3 text-right">Purch</th>
+                <th class="py-3 px-3 text-right">Sold</th>
+                <th class="py-3 px-3 text-right">In Stock</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-right">Cost</th>
+                <th class="py-3 px-3 text-right">Sell</th>
+                <th class="py-3 px-3 text-right">Profit/Unit</th>
+                <th class="py-3 px-3 text-right">Stock Value</th>
+                <th class="py-3 px-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-slate-800/70 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inventory Mobile Cards -->
+      <div id="inventory-mobile-cards" class="md:hidden space-y-3"></div>
+
+      <!-- Restock & Historical Purchase Invoices Log -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <h3 class="text-sm md:text-base font-bold text-white">Restock &amp; Purchase Invoice Activity Log</h3>
+        <div id="restock-log-container" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EXTRA COSTS (TRANSPORT & CHARGES) ==================== -->
+    <section id="view-costs" class="hidden space-y-6">
+      <!-- Monthly Extra Cost Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card neon-amber rounded-2xl p-4">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Month Transport</p>
+          <p id="cost-kpi-transport" class="mt-1 text-lg font-extrabold font-num text-amber-300">GH&#8373; 0</p>
+          <p class="mt-0.5 text-[11px] text-slate-400">Delivery &amp; pickup</p>
+        </div>
+        <div class="glass-card neon-rose rounded-2xl p-4">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Month Charges</p>
+          <p id="cost-kpi-charges" class="mt-1 text-lg font-extrabold font-num text-rose-300">GH&#8373; 0</p>
+          <p class="mt-0.5 text-[11px] text-slate-400">MoMo, bank &amp; handling</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-slate-700">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Combined Extra Costs</p>
+          <p id="cost-kpi-total" class="mt-1 text-lg font-extrabold font-num text-white">GH&#8373; 0</p>
+          <p id="cost-kpi-impact" class="mt-0.5 text-[10px] text-slate-400">Jack: -0 &bull; Skinny: -0</p>
+        </div>
+        <div class="glass-card neon-violet rounded-2xl p-4">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">All-Time Cumulative</p>
+          <p id="cost-kpi-alltime" class="mt-1 text-lg font-extrabold font-num text-violet-300">GH&#8373; 0</p>
+          <p class="mt-0.5 text-[10px] text-slate-400">Incl. prior GH&#8373; 514 Chg &amp; GH&#8373; 370 Trn</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Add Extra Cost Form -->
+        <div class="lg:col-span-5 glass-card neon-amber rounded-2xl p-5 md:p-6">
+          <h3 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#FFB020]"></span>
+            Log Transport or Charges
+          </h3>
+          <p class="text-xs text-slate-400 mb-4">Automatically deducts from monthly Net Profit, Jack/Skinny split &amp; Net ROI</p>
+          <form id="costForm" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cost-date" class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
+                <input type="date" id="cost-date" required class="w-full rounded-xl px-3.5 neon-input" />
+              </div>
+              <div>
+                <label for="cost-category" class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+                <select id="cost-category" required class="w-full rounded-xl px-3.5 neon-input">
+                  <option value="Transport">Transport</option>
+                  <option value="Charges">Charges</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="cost-amount" class="block text-xs font-semibold text-slate-300 mb-1">Amount (GH&#8373;)</label>
+              <input type="number" min="0.01" step="any" inputmode="decimal" id="cost-amount" required placeholder="e.g. 50" class="w-full rounded-xl px-3.5 font-num neon-input" />
+            </div>
+            <div>
+              <label for="cost-note" class="block text-xs font-semibold text-slate-300 mb-1">Description / Note</label>
+              <input type="text" id="cost-note" required placeholder="e.g. Dispatch rider to Circle / MoMo cashout fee" class="w-full rounded-xl px-3.5 neon-input" />
+            </div>
+            <button type="submit" class="w-full rounded-xl btn-neon-amber text-sm md:text-base cursor-pointer">
+              + Save Extra Cost
+            </button>
+          </form>
+        </div>
+
+        <!-- Logged Extra Costs List -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <h3 class="text-base font-bold text-white">Logged Extra Costs</h3>
+            <div class="flex gap-2">
+              <select id="cost-filter-month" class="rounded-xl px-3 py-2 bg-slate-950 border border-slate-700 text-xs text-white"></select>
+              <select id="cost-filter-cat" class="rounded-xl px-3 py-2 bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="">All Categories</option>
+                <option value="Transport">Transport</option>
+                <option value="Charges">Charges</option>
+              </select>
+            </div>
+          </div>
+          <div id="costs-list-container" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: MONTHLY REPORTS & BACKUP ==================== -->
+    <section id="view-reports" class="hidden space-y-6">
+      <!-- Report Controls -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <h2 class="text-base md:text-lg font-bold text-white">Monthly Financial &amp; ROI Statement</h2>
+          <select id="report-month-select" class="rounded-xl px-3 py-2 bg-slate-950 border border-slate-700 text-xs font-bold text-cyan-300"></select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-report-share" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-bold cursor-pointer">
+            WhatsApp Summary
+          </button>
+          <button type="button" id="btn-print-report" class="min-h-[42px] px-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-xs font-bold cursor-pointer">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Formatted Financial Statement Card -->
+      <div id="printable-statement" class="glass-card neon-cyan rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-cyan-300">PhoneShop Sales &amp; Inventory Manager</p>
+            <h3 class="text-xl font-extrabold text-white mt-0.5">Monthly Financial Statement &mdash; <span id="stmt-month-title">2026-12</span></h3>
+          </div>
+          <p id="stmt-generated-date" class="text-xs font-num text-slate-400"></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Income & Expense Breakdown -->
+          <div class="space-y-2.5 text-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Income &amp; Expense Summary</h4>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Units Sold</span><span id="stmt-units" class="font-num font-bold text-white">0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Cost of Goods Sold (COGS)</span><span id="stmt-cogs" class="font-num text-slate-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Total Revenue</span><span id="stmt-rev" class="font-num font-bold text-cyan-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Gross Profit</span><span id="stmt-gross" class="font-num font-bold text-emerald-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Transport Expense</span><span id="stmt-transport" class="font-num text-amber-300">-GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Charges Expense</span><span id="stmt-charges" class="font-num text-rose-300">-GH&#8373; 0</span></div>
+            <div class="flex justify-between py-2.5 bg-slate-950/80 px-3 rounded-xl border border-emerald-500/30"><span class="font-bold text-white">Net Monthly Profit</span><span id="stmt-net" class="font-num font-extrabold text-emerald-300 text-base">GH&#8373; 0</span></div>
+          </div>
+
+          <!-- Partner Payouts, ROI & Stock Valuation -->
+          <div class="space-y-2.5 text-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Partner Payouts, ROI &amp; Inventory Value</h4>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Jack Payout (60% of Net)</span><span id="stmt-jack" class="font-num font-bold text-violet-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Skinny Payout (40% of Net)</span><span id="stmt-skinny" class="font-num font-bold text-sky-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Gross Rate of Return (Gross / COGS)</span><span id="stmt-gross-roi" class="font-num font-bold text-emerald-300">0.00%</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Net Rate of Return (Net / (COGS+Costs))</span><span id="stmt-net-roi" class="font-num font-bold text-amber-300">0.00%</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Remaining Stock (Cost Value)</span><span id="stmt-stock-cost" class="font-num text-slate-300">GH&#8373; 0</span></div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/70"><span class="text-slate-300">Remaining Stock (Retail Value)</span><span id="stmt-stock-retail" class="font-num font-bold text-cyan-300">GH&#8373; 0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exports, Backup & Reset Tools -->
+      <div class="glass-card rounded-2xl p-5 space-y-4 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-sm md:text-base font-bold text-white">Data Exports, Cloud Sync &amp; System Reset</h3>
+          <button type="button" id="btn-rep-cloud-settings" class="min-h-[38px] px-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-xs font-bold cursor-pointer">Cloud Sync &amp; Hosting Guide</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <button type="button" id="btn-rep-csv-sales" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-bold cursor-pointer">Export Sales CSV</button>
+          <button type="button" id="btn-rep-csv-inv" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-bold cursor-pointer">Export Stock CSV</button>
+          <button type="button" id="btn-rep-csv-costs" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold cursor-pointer">Export Costs CSV</button>
+          <button type="button" id="btn-export-json" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold cursor-pointer">Backup JSON</button>
+          <label class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-violet-300 text-xs font-bold flex items-center justify-center cursor-pointer">
+            Restore JSON
+            <input type="file" id="input-restore-json" accept="application/json,.json" class="hidden" />
+          </label>
+          <button type="button" id="btn-open-reset" class="min-h-[44px] px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer">Reset Baseline</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (5 Tabs, < md) -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/95 safe-bottom pt-1.5 px-1.5 no-print">
+    <div class="grid grid-cols-5 gap-0.5 max-w-lg mx-auto">
+      <button type="button" data-tab="dashboard" class="mtab-btn min-h-[50px] flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+        <div class="mpill px-2.5 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <span class="text-[10px] font-semibold mt-0.5">Dashboard</span>
+      </button>
+      <button type="button" data-tab="sales" class="mtab-btn min-h-[50px] flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+        <div class="mpill px-2.5 py-1 rounded-full transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span id="mbadge-sales" class="absolute -top-1 -right-1 px-1 rounded-full bg-cyan-400 text-slate-950 font-num font-bold text-[9px]">40</span>
+        </div>
+        <span class="text-[10px] font-semibold mt-0.5">Sales</span>
+      </button>
+      <button type="button" data-tab="stock" class="mtab-btn min-h-[50px] flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+        <div class="mpill px-2.5 py-1 rounded-full transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          <span id="mbadge-stock" class="absolute -top-1 -right-1 px-1 rounded-full bg-emerald-400 text-slate-950 font-num font-bold text-[9px]">27</span>
+        </div>
+        <span class="text-[10px] font-semibold mt-0.5">Stock</span>
+      </button>
+      <button type="button" data-tab="costs" class="mtab-btn min-h-[50px] flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+        <div class="mpill px-2.5 py-1 rounded-full transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="mbadge-costs" class="absolute -top-1 -right-1 px-1 rounded-full bg-amber-400 text-slate-950 font-num font-bold text-[9px]">2</span>
+        </div>
+        <span class="text-[10px] font-semibold mt-0.5">Costs</span>
+      </button>
+      <button type="button" data-tab="reports" class="mtab-btn min-h-[50px] flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+        <div class="mpill px-2.5 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <span class="text-[10px] font-semibold mt-0.5">Reports</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Edit Sale Modal -->
+  <div id="editSaleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass-card neon-cyan rounded-2xl max-w-md w-full p-5 md:p-6 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          Edit Sale Record
+        </h3>
+        <button type="button" data-close-modal="editSaleModal" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <form id="editSaleForm" class="space-y-3.5">
+        <input type="hidden" id="edit-sale-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-sale-date" class="block text-xs font-semibold text-slate-300 mb-1">Sale Date</label>
+            <input type="date" id="edit-sale-date" required class="w-full rounded-xl px-3 neon-input" />
+          </div>
+          <div>
+            <label for="edit-sale-agent" class="block text-xs font-semibold text-slate-300 mb-1">Sales Agent</label>
+            <select id="edit-sale-agent" required class="w-full rounded-xl px-3 neon-input"></select>
+          </div>
+        </div>
+        <div>
+          <label for="edit-sale-model" class="block text-xs font-semibold text-slate-300 mb-1">Phone Model</label>
+          <select id="edit-sale-model" required class="w-full rounded-xl px-3 neon-input"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-sale-cost" class="block text-xs font-semibold text-slate-300 mb-1">Cost Price (GH&#8373;)</label>
+            <input type="number" step="any" inputmode="decimal" id="edit-sale-cost" required class="w-full rounded-xl px-3 font-num neon-input" />
+          </div>
+          <div>
+            <label for="edit-sale-price" class="block text-xs font-semibold text-slate-300 mb-1">Selling Price (GH&#8373;)</label>
+            <input type="number" step="any" inputmode="decimal" id="edit-sale-price" required class="w-full rounded-xl px-3 font-num neon-input" />
+          </div>
+        </div>
+        <div>
+          <label for="edit-sale-note" class="block text-xs font-semibold text-slate-300 mb-1">Customer / IMEI Note</label>
+          <input type="text" id="edit-sale-note" placeholder="Optional note..." class="w-full rounded-xl px-3 neon-input" />
+        </div>
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-[10px] uppercase text-slate-400">Profit</p>
+            <p id="edit-prev-profit" class="text-sm font-bold font-num text-emerald-300 mt-0.5">GH&#8373; 0</p>
+          </div>
+          <div class="border-x border-slate-800">
+            <p class="text-[10px] uppercase text-slate-400">Jack (60%)</p>
+            <p id="edit-prev-jack" class="text-sm font-bold font-num text-violet-300 mt-0.5">GH&#8373; 0</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase text-slate-400">Skinny (40%)</p>
+            <p id="edit-prev-skinny" class="text-sm font-bold font-num text-sky-300 mt-0.5">GH&#8373; 0</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" data-close-modal="editSaleModal" class="min-h-[46px] rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="rounded-xl btn-neon-cyan text-xs sm:text-sm cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Settings Modal (For External Hosting on Netlify / GitHub Pages) -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass-card neon-cyan rounded-2xl max-w-lg w-full p-5 md:p-6 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Cloud Sync &amp; Hosting Settings</h3>
+        <button type="button" data-close-modal="cloudSyncModal" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        When running inside Canvas, your data syncs automatically to Firestore. If you host this file on <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong>, paste a free <strong>Firebase Realtime DB URL</strong> (<code class="text-cyan-300">https://...firebaseio.com</code>) or a <strong>Google Apps Script Web App URL</strong> below to sync all agents' phones live.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label for="custom-sync-url" class="block text-xs font-semibold text-slate-300 mb-1">Custom Cloud Sync Endpoint URL</label>
+          <input type="url" id="custom-sync-url" placeholder="https://your-project.firebaseio.com OR https://script.google.com/macros/s/.../exec" class="w-full rounded-xl px-3.5 neon-input text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btn-save-sync-url" class="rounded-xl btn-neon-cyan text-xs cursor-pointer">Save &amp; Sync Now</button>
+          <button type="button" id="btn-clear-sync-url" class="min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Disconnect URL</button>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300">Free 25-Line Google Apps Script Backend</span>
+          <button type="button" id="btn-copy-gas" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold cursor-pointer">Copy Script</button>
+        </div>
+        <pre id="gas-snippet" class="text-[10px] font-num text-slate-300 overflow-x-auto leading-relaxed select-all">function doGet() {
+  const props = PropertiesService.getScriptProperties();
+  const data = props.getProperty('PHONESHOP_STATE') || '{}';
+  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const props = PropertiesService.getScriptProperties();
+  if (e && e.postData && e.postData.contents) {
+    props.setProperty('PHONESHOP_STATE', e.postData.contents);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <p class="text-[10px] text-slate-400">Paste at <strong>script.google.com</strong> &rarr; Deploy &rarr; New Deployment &rarr; Web App (Access: Anyone) &rarr; paste the Web App URL above.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass-card neon-violet rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Install PhoneShop NEON</h3>
+        <button type="button" data-close-modal="installModal" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <p class="font-bold text-emerald-300 mb-1">Android (Chrome)</p>
+          <p>1. Open the hosted link in Chrome.<br/>2. Tap the <strong>3 dots (&vellip;)</strong> menu in the top-right.<br/>3. Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <p class="font-bold text-cyan-300 mb-1">iPhone (Safari)</p>
+          <p>1. Open in Safari and tap the <strong>Share</strong> icon.<br/>2. Scroll down and tap <strong>"Add to Home Screen"</strong>.<br/>3. Tap <strong>Add</strong> to launch full-screen.</p>
+        </div>
+      </div>
+      <button type="button" data-close-modal="installModal" class="w-full rounded-xl btn-neon-violet text-sm cursor-pointer">Got it</button>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Sale Modal -->
+  <div id="deleteSaleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass-card neon-rose rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-white">Delete Sale?</h3>
+      <p id="delete-sale-desc" class="text-xs text-slate-300">This removes the sale record and restores +1 unit to stock.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="deleteSaleModal" class="min-h-[44px] rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+        <button type="button" id="btn-confirm-delete" class="min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Delete &amp; Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Baseline Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass-card neon-rose rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-white">Reset to Excel Baseline?</h3>
+      <p class="text-xs text-slate-300">This restores the exact 15 inventory models, 40 December sales, and Sheet1 extra costs from Phones.xlsx.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="resetModal" class="min-h-[44px] rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+        <button type="button" id="btn-confirm-reset" class="min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 max-w-xs px-4 py-3 rounded-xl glass-card neon-cyan text-xs font-semibold text-white shadow-2xl no-print"></div>
+
+  <!-- Main Module Script: Firebase Firestore Cloud Sync + Offline localStorage Fallback -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== EXACT BASELINE DATA ====================
+    const STORAGE_KEY = 'phoneshop_neon_manager_v5';
+    const CUSTOM_SYNC_KEY = 'phoneshop_custom_sync_url';
+    const IDB_NAME = 'PhoneShopNeonDB';
+    const IDB_STORE = 'kv';
+    const DEFAULT_AGENTS = ["Faustina","Francis","Joshua","Mary","Sammy","Sandra","Skinny"];
+    const PRIOR_CHARGES_REF = 514;
+    const PRIOR_TRANSPORT_REF = 370;
+
+    const HISTORICAL_BENCHMARKS = [
+      { month: '2026-10', label: 'Oct 2026', units: 67, cogs: 102909, revenue: 118549, gross: 15640, jack: 9384, skinny: 6256, roi: 15.20 },
+      { month: '2026-11', label: 'Nov 2026', units: 59, cogs: 94120, revenue: 107053, gross: 12933, jack: 7759.80, skinny: 5173.20, roi: 13.74 }
+    ];
+
+    const HISTORICAL_INVOICES = [
+      { id: 'inv_1', type: 'INVOICE', date: '2026-12-05', model: 'Batch Restock (21 units)', qty: 21, cost: 37460, note: 'A17 128 x7, Spark 50 x5, Pop 20C x3, A200 x2, Smart 20 x2, A11 x1, A11 Plus x1' },
+      { id: 'inv_2', type: 'INVOICE', date: '2026-12-07', model: 'Tab A11Plus', qty: 1, cost: 3150, note: 'A11 Plus x1 (Purchase Invoice)' },
+      { id: 'inv_3', type: 'INVOICE', date: '2026-12-08', model: 'Tab A11', qty: 1, cost: 1630, note: 'A11 x1 (Purchase Invoice)' },
+      { id: 'inv_4', type: 'INVOICE', date: '2026-12-10', model: 'Tab A11', qty: 1, cost: 1630, note: 'A11 x1 (Purchase Invoice)' },
+      { id: 'inv_5', type: 'INVOICE', date: '2026-12-14', model: 'A17 & Tab A11', qty: 3, cost: 5740, note: 'A17 x2, A11 x1 (Purchase Invoice)' },
+      { id: 'inv_6', type: 'INVOICE', date: '2026-12-16', model: 'A17, A07S & Pop 20C', qty: 4, cost: 6880, note: 'A17 x2, A07s x1, Pop 20C x1 (Purchase Invoice)' }
+    ];
+
+    const BASELINE_INVENTORY = [
+      {"model":"Spark 50","purchased":21,"sold":21,"stock":0,"cost":1900,"price":2169},
+      {"model":"Smart 20","purchased":27,"sold":22,"stock":5,"cost":1305,"price":1569},
+      {"model":"Pop 20","purchased":27,"sold":24,"stock":3,"cost":1370,"price":1579},
+      {"model":"Pop 20C","purchased":4,"sold":1,"stock":3,"cost":1350,"price":1549},
+      {"model":"A17","purchased":37,"sold":33,"stock":4,"cost":2050,"price":2249},
+      {"model":"A07 -64","purchased":1,"sold":1,"stock":0,"cost":1380,"price":1499},
+      {"model":"A200 4G","purchased":22,"sold":20,"stock":2,"cost":1085,"price":1289},
+      {"model":"HOT 70","purchased":1,"sold":1,"stock":0,"cost":1830,"price":2099},
+      {"model":"Spark 50 C","purchased":9,"sold":8,"stock":1,"cost":1850,"price":2125},
+      {"model":"A07-128","purchased":8,"sold":8,"stock":0,"cost":1650,"price":1829},
+      {"model":"A08-64","purchased":11,"sold":8,"stock":3,"cost":1770,"price":1999},
+      {"model":"A18-128","purchased":3,"sold":1,"stock":2,"cost":2470,"price":2739},
+      {"model":"A07S","purchased":16,"sold":14,"stock":2,"cost":1450,"price":1599},
+      {"model":"Tab A11","purchased":5,"sold":4,"stock":1,"cost":1630,"price":1999},
+      {"model":"Tab A11Plus","purchased":2,"sold":1,"stock":1,"cost":3150,"price":3799}
+    ];
+
+    const BASELINE_SALES = [
+      {"id":"dec_1","date":"2026-12-01","agent":"Sandra","model":"A17-128","cost":2000,"price":2249,"profit":249,"note":""},
+      {"id":"dec_2","date":"2026-12-02","agent":"Francis","model":"A07s-64","cost":1450,"price":1599,"profit":149,"note":""},
+      {"id":"dec_3","date":"2026-12-03","agent":"Skinny","model":"Tecno Pop 20","cost":1370,"price":1579,"profit":209,"note":""},
+      {"id":"dec_4","date":"2026-12-03","agent":"Mary","model":"Tecno Pop 20","cost":1370,"price":1579,"profit":209,"note":""},
+      {"id":"dec_5","date":"2026-12-04","agent":"Faustina","model":"A07 - 128","cost":1650,"price":1829,"profit":179,"note":""},
+      {"id":"dec_6","date":"2026-12-04","agent":"Skinny","model":"Infinix Smart 20","cost":1335,"price":1569,"profit":234,"note":""},
+      {"id":"dec_7","date":"2026-12-04","agent":"Sandra","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_8","date":"2026-12-04","agent":"Sandra","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_9","date":"2026-12-04","agent":"Skinny","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_10","date":"2026-12-04","agent":"Skinny","model":"Tecno Pop 20","cost":1370,"price":1579,"profit":209,"note":""},
+      {"id":"dec_11","date":"2026-12-04","agent":"Sandra","model":"A08-64","cost":1770,"price":1999,"profit":229,"note":""},
+      {"id":"dec_12","date":"2026-12-05","agent":"Sandra","model":"A17-128","cost":2000,"price":2249,"profit":249,"note":""},
+      {"id":"dec_13","date":"2026-12-06","agent":"Skinny","model":"Itel A200","cost":1085,"price":1289,"profit":204,"note":""},
+      {"id":"dec_14","date":"2026-12-07","agent":"Mary","model":"Tecno Pop 20","cost":1370,"price":1579,"profit":209,"note":""},
+      {"id":"dec_15","date":"2026-12-07","agent":"Mary","model":"Itel A200","cost":1085,"price":1289,"profit":204,"note":""},
+      {"id":"dec_16","date":"2026-12-07","agent":"Sandra","model":"Tab A11+","cost":3150,"price":3799,"profit":649,"note":""},
+      {"id":"dec_17","date":"2026-12-08","agent":"Francis","model":"Tecno Pop 20C","cost":1350,"price":1549,"profit":199,"note":""},
+      {"id":"dec_18","date":"2026-12-08","agent":"Francis","model":"A08-64","cost":1770,"price":1999,"profit":229,"note":""},
+      {"id":"dec_19","date":"2026-12-08","agent":"Sandra","model":"Tab A11","cost":1630,"price":1999,"profit":369,"note":""},
+      {"id":"dec_20","date":"2026-12-08","agent":"Francis","model":"A07s-64","cost":1450,"price":1599,"profit":149,"note":""},
+      {"id":"dec_21","date":"2026-12-08","agent":"Joshua","model":"Tab A11","cost":1630,"price":1999,"profit":369,"note":""},
+      {"id":"dec_22","date":"2026-12-10","agent":"Sandra","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_23","date":"2026-12-10","agent":"Sandra","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_24","date":"2026-12-10","agent":"Skinny","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_25","date":"2026-12-10","agent":"Skinny","model":"Infinix Smart 20","cost":1335,"price":1569,"profit":234,"note":""},
+      {"id":"dec_26","date":"2026-12-10","agent":"Skinny","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_27","date":"2026-12-10","agent":"Skinny","model":"Infinix Smart 20","cost":1335,"price":1569,"profit":234,"note":""},
+      {"id":"dec_28","date":"2026-12-11","agent":"Sandra","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_29","date":"2026-12-12","agent":"Sandra","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_30","date":"2026-12-12","agent":"Skinny","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_31","date":"2026-12-13","agent":"Sammy","model":"Infinix Smart 20","cost":1335,"price":1569,"profit":234,"note":""},
+      {"id":"dec_32","date":"2026-12-14","agent":"Sandra","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_33","date":"2026-12-14","agent":"Sandra","model":"Tab A11","cost":1630,"price":1999,"profit":369,"note":""},
+      {"id":"dec_34","date":"2026-12-14","agent":"Mary","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_35","date":"2026-12-14","agent":"Sandra","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_36","date":"2026-12-14","agent":"Faustina","model":"A17-128","cost":2050,"price":2249,"profit":199,"note":""},
+      {"id":"dec_37","date":"2026-12-14","agent":"Mary","model":"Tecno Pop 20","cost":1370,"price":1579,"profit":209,"note":""},
+      {"id":"dec_38","date":"2026-12-15","agent":"Sandra","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""},
+      {"id":"dec_39","date":"2026-12-15","agent":"Francis","model":"A08-64","cost":1770,"price":1999,"profit":229,"note":""},
+      {"id":"dec_40","date":"2026-12-16","agent":"Francis","model":"Tecno Spark 50","cost":1910,"price":2169,"profit":259,"note":""}
+    ];
+
+    const BASELINE_COSTS = [
+      {"id":"exp_1","date":"2026-12-05","category":"Charges","amount":195,"note":"Current period bank/MoMo & handling charges (Sheet1)"},
+      {"id":"exp_2","date":"2026-12-05","category":"Transport","amount":100,"note":"Current period delivery & pickup transport (Sheet1)"}
+    ];
+
+    const MODEL_ALIASES = {
+      'a17-128': 'A17', 'a17': 'A17',
+      'tecno spark 50': 'Spark 50', 'spark 50': 'Spark 50',
+      'infinix smart 20': 'Smart 20', 'smart 20': 'Smart 20',
+      'tecno pop 20': 'Pop 20', 'pop 20': 'Pop 20',
+      'tecno pop 20c': 'Pop 20C', 'pop 20c': 'Pop 20C',
+      'itel a200': 'A200 4G', 'a200 4g': 'A200 4G',
+      'a07 - 128': 'A07-128', 'a07-128': 'A07-128',
+      'a07s-64': 'A07S', 'a07s': 'A07S',
+      'tab a11+': 'Tab A11Plus', 'tab a11plus': 'Tab A11Plus',
+      'tab a11': 'Tab A11', 'a08-64': 'A08-64',
+      'a18-128': 'A18-128', 'a07 -64': 'A07 -64',
+      'hot 70': 'HOT 70', 'spark 50 c': 'Spark 50 C'
+    };
+
+    // ==================== STATE ====================
+    let state = {
+      inventory: JSON.parse(JSON.stringify(BASELINE_INVENTORY)),
+      sales: JSON.parse(JSON.stringify(BASELINE_SALES)),
+      costs: JSON.parse(JSON.stringify(BASELINE_COSTS)),
+      restocks: [],
+      agents: JSON.parse(JSON.stringify(DEFAULT_AGENTS)),
+      lowStockThreshold: 2,
+      selectedMonth: '2026-12',
+      activeTab: 'dashboard'
+    };
+
+    let deferredPrompt = null;
+    let pendingDeleteSaleId = null;
+    let toastTimer = null;
+    let dailyChartInst = null;
+    let monthlyChartInst = null;
+    let agentChartInst = null;
+    // Firebase & Hydration state
+    let db = null;
+    let auth = null;
+    let storeDocRef = null;
+    let cloudReady = false;
+    let isHydrated = false;
+    let customSyncUrl = '';
+    try { customSyncUrl = localStorage.getItem(CUSTOM_SYNC_KEY) || ''; } catch {}
+
+    // ==================== UTILITIES ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fmtGHS(n) {
+      return 'GH₵ ' + Number(n || 0).toLocaleString('en-GH', { maximumFractionDigits: 2 });
+    }
+
+    function canonicalModel(name) {
+      const key = String(name || '').trim().toLowerCase();
+      if (MODEL_ALIASES[key]) return MODEL_ALIASES[key];
+      const found = state.inventory.find(m => m.model.toLowerCase() === key);
+      return found ? found.model : String(name || '').trim();
+    }
+
+    function getAvailableMonths() {
+      const set = new Set(['2026-12']);
+      state.sales.forEach(s => { if (s.date && s.date.length >= 7) set.add(s.date.slice(0, 7)); });
+      state.costs.forEach(c => { if (c.date && c.date.length >= 7) set.add(c.date.slice(0, 7)); });
+      return Array.from(set).sort().reverse();
+    }
+
+    function computeMonthStats(monthStr) {
+      const mSales = state.sales.filter(s => (s.date || '').startsWith(monthStr));
+      const mCosts = state.costs.filter(c => (c.date || '').startsWith(monthStr));
+      const units = mSales.length;
+      const cogs = mSales.reduce((a, s) => a + (Number(s.cost) || 0), 0);
+      const revenue = mSales.reduce((a, s) => a + (Number(s.price) || 0), 0);
+      const gross = mSales.reduce((a, s) => a + (Number(s.profit) || 0), 0);
+      const transport = mCosts.filter(c => c.category === 'Transport').reduce((a, c) => a + (Number(c.amount) || 0), 0);
+      const charges = mCosts.filter(c => c.category === 'Charges').reduce((a, c) => a + (Number(c.amount) || 0), 0);
+      const totalCosts = transport + charges;
+      const net = gross - totalCosts;
+      const grossROI = cogs > 0 ? (gross / cogs) * 100 : 0;
+      const netROI = (cogs + totalCosts) > 0 ? (net / (cogs + totalCosts)) * 100 : 0;
+      const margin = revenue > 0 ? (gross / revenue) * 100 : 0;
+      return {
+        month: monthStr, mSales, mCosts, units, cogs, revenue, gross,
+        transport, charges, totalCosts, net,
+        jackNet: net * 0.6, skinnyNet: net * 0.4,
+        jackGross: gross * 0.6, skinnyGross: gross * 0.4,
+        grossROI, netROI, margin
+      };
+    }
+
+    function setSyncStatus(mode) {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (mode === 'cloud') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Saved to Cloud ✓';
+      } else if (mode === 'saving') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 status-pulse';
+        text.textContent = 'Saving...';
+      } else if (mode === 'local') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-400';
+        text.textContent = 'Saved Locally ✓';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-rose-500/40 bg-rose-500/15 text-rose-300 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 status-pulse';
+        text.textContent = 'Save Failed (Retry)';
+      }
+    }
+
+    function checkStorageWarning(cloudAvailable) {
+      const proto = window.location.protocol;
+      const isLocalFile = proto === 'file:' || proto === 'content:';
+      const banner = document.getElementById('storage-warning-banner');
+      if (isLocalFile || (!cloudAvailable && !customSyncUrl)) {
+        banner.classList.remove('hidden');
+        if (isLocalFile) {
+          document.getElementById('storage-warning-title').textContent = 'Opened as a Local File — Storage May Reset on Close';
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg, isWarn = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `fixed top-20 right-4 z-50 max-w-xs px-4 py-3 rounded-xl glass-card ${isWarn ? 'neon-rose text-rose-100' : 'neon-cyan text-white'} text-xs font-semibold shadow-2xl no-print`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // ==================== DUAL LOCAL PERSISTENCE (IndexedDB + localStorage) ====================
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) idb.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const idb = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = idb.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const idb = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = idb.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function buildCleanPayload() {
+      return JSON.parse(JSON.stringify({
+        inventory: state.inventory,
+        sales: state.sales,
+        costs: state.costs,
+        restocks: state.restocks,
+        agents: state.agents,
+        lowStockThreshold: state.lowStockThreshold,
+        updatedAt: new Date().toISOString()
+      }));
+    }
+
+    function applyDataToState(d) {
+      if (!d || typeof d !== 'object') return false;
+      let applied = false;
+      if (Array.isArray(d.inventory) && d.inventory.length) { state.inventory = d.inventory; applied = true; }
+      if (Array.isArray(d.sales)) { state.sales = d.sales; applied = true; }
+      if (Array.isArray(d.costs)) state.costs = d.costs;
+      if (Array.isArray(d.restocks)) state.restocks = d.restocks;
+      if (Array.isArray(d.agents) && d.agents.length) state.agents = d.agents;
+      if (typeof d.lowStockThreshold === 'number') state.lowStockThreshold = d.lowStockThreshold;
+      return applied;
+    }
+
+    async function loadLocalCache() {
+      let localData = null;
+      const fromIDB = await idbGet('state');
+      if (fromIDB && Array.isArray(fromIDB.sales)) {
+        localData = fromIDB;
+      } else {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('phoneshop_neon_manager_v4');
+          if (raw) localData = JSON.parse(raw);
+        } catch {}
+      }
+      if (localData) applyDataToState(localData);
+      return localData;
+    }
+
+    async function saveLocalCache(cleanPayload) {
+      let ok = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanPayload));
+        ok = true;
+      } catch {}
+      const idbOk = await idbSet('state', cleanPayload);
+      return ok || idbOk;
+    }
+
+    // Custom Cloud Sync (Firebase RTDB REST or Google Apps Script)
+    function formatCustomEndpoint(url) {
+      const u = url.trim().replace(/\/+$/, '');
+      if (u.includes('firebaseio.com') || u.includes('firebasedatabase.app')) {
+        return u.endsWith('.json') ? u : `${u}/phoneshop_state.json`;
+      }
+      return u;
+    }
+
+    async function pullCustomCloud() {
+      if (!customSyncUrl) return null;
+      try {
+        const res = await fetch(formatCustomEndpoint(customSyncUrl), { method: 'GET' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return (data && Array.isArray(data.sales)) ? data : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function pushCustomCloud(cleanPayload) {
+      if (!customSyncUrl) return false;
+      const endpoint = formatCustomEndpoint(customSyncUrl);
+      const isRTDB = endpoint.endsWith('.json');
+      const res = await fetch(endpoint, {
+        method: isRTDB ? 'PUT' : 'POST',
+        headers: isRTDB ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(cleanPayload)
+      });
+      return res.ok;
+    }
+
+    async function persistState(forceNotify = false, customMsg = '') {
+      setSyncStatus('saving');
+      const cleanPayload = buildCleanPayload();
+      const localOk = await saveLocalCache(cleanPayload);
+      renderAll();
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (cloudReady && isHydrated && storeDocRef && auth && auth.currentUser) {
+        try {
+          await setDoc(storeDocRef, cleanPayload);
+          setSyncStatus('cloud');
+          if (forceNotify || customMsg) showToast(customMsg || `Saved to Cloud at ${timeStr}`);
+          return true;
+        } catch (err) {
+          setSyncStatus('failed');
+          showToast('Cloud save failed — tap "Save Failed (Retry)" or Save Now.', true);
+          return false;
+        }
+      }
+
+      if (customSyncUrl) {
+        try {
+          const ok = await pushCustomCloud(cleanPayload);
+          if (ok) {
+            setSyncStatus('cloud');
+            if (forceNotify || customMsg) showToast(customMsg || `Saved to Cloud at ${timeStr}`);
+            return true;
+          }
+        } catch {}
+        setSyncStatus('failed');
+        showToast('Custom Cloud Sync failed. Saved locally.', true);
+        return false;
+      }
+
+      if (localOk) {
+        setSyncStatus('local');
+        if (forceNotify || customMsg) showToast(customMsg || `Saved Locally at ${timeStr}`);
+        return true;
+      } else {
+        setSyncStatus('failed');
+        showToast('Storage blocked by browser. Use Backup JSON.', true);
+        return false;
+      }
+    }
+
+    async function initCloudSync(localSnapshot) {
+      // 1. Check Canvas Firebase Firestore
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        setSyncStatus('saving');
+        try {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'phoneshop-neon-app';
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (!auth.currentUser) throw new Error('Auth not ready');
+
+          // Deterministic SHARED Firestore path (never per-anonymous-UID)
+          storeDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'phoneshop_state', 'main');
+
+          // STRICT LOAD-BEFORE-WRITE GUARD
+          const snap = await getDoc(storeDocRef);
+          if (snap.exists()) {
+            const cloudData = snap.data();
+            applyDataToState(cloudData);
+            await saveLocalCache(buildCleanPayload());
+          } else {
+            // Seed with valid local data if present, else baseline
+            const seedPayload = (localSnapshot && Array.isArray(localSnapshot.sales))
+              ? JSON.parse(JSON.stringify(localSnapshot))
+              : buildCleanPayload();
+            await setDoc(storeDocRef, seedPayload);
+          }
+
+          cloudReady = true;
+          isHydrated = true;
+          checkStorageWarning(true);
+          renderAll();
+          setSyncStatus('cloud');
+
+          onSnapshot(storeDocRef, async (docSnap) => {
+            if (docSnap.exists()) {
+              applyDataToState(docSnap.data());
+              await saveLocalCache(buildCleanPayload());
+              renderAll();
+              setSyncStatus('cloud');
+            }
+          }, () => {
+            setSyncStatus('failed');
+          });
+          return;
+        } catch {
+          cloudReady = false;
+        }
+      }
+
+      // 2. Fallback to Custom Cloud Sync URL if configured
+      if (customSyncUrl) {
+        const remote = await pullCustomCloud();
+        if (remote) {
+          applyDataToState(remote);
+          await saveLocalCache(buildCleanPayload());
+          renderAll();
+        }
+        isHydrated = true;
+        checkStorageWarning(true);
+        setSyncStatus(remote ? 'cloud' : 'local');
+        return;
+      }
+
+      // 3. Offline / Local-only mode
+      isHydrated = true;
+      checkStorageWarning(false);
+      setSyncStatus('local');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['dashboard', 'sales', 'stock', 'costs', 'reports'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.dtab-btn').forEach(btn => {
+        btn.classList.toggle('dtab-active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.mtab-btn').forEach(btn => {
+        btn.classList.toggle('mtab-active', btn.dataset.tab === tab);
+      });
+      if (tab === 'dashboard') renderCharts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== DROPDOWNS & PREVIEW SYNC ====================
+    function populateDropdowns() {
+      const months = getAvailableMonths();
+      if (!months.includes(state.selectedMonth)) state.selectedMonth = months[0];
+
+      // Sync month selectors
+      ['dash-month-select', 'report-month-select'].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('');
+        el.value = state.selectedMonth;
+      });
+
+      const fMonth = document.getElementById('filter-month');
+      const curFMonth = fMonth.value;
+      fMonth.innerHTML = '<option value="">All Months</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      fMonth.value = curFMonth;
+
+      const cMonth = document.getElementById('cost-filter-month');
+      const curCMonth = cMonth.value;
+      cMonth.innerHTML = '<option value="">All Months</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      cMonth.value = curCMonth;
+
+      // Agents
+      const allAgents = Array.from(new Set([...DEFAULT_AGENTS, ...state.agents])).sort();
+      const agentSel = document.getElementById('sale-agent');
+      const prevAg = agentSel.value;
+      agentSel.innerHTML = allAgents.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('') +
+        '<option value="__NEW__">+ Add New Agent...</option>';
+      if (prevAg && (allAgents.includes(prevAg) || prevAg === '__NEW__')) agentSel.value = prevAg;
+
+      const fAg = document.getElementById('filter-agent');
+      const curFAg = fAg.value;
+      const saleAgents = Array.from(new Set([...allAgents, ...state.sales.map(s => s.agent)])).sort();
+      fAg.innerHTML = `<option value="">All Agents</option>` + saleAgents.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      fAg.value = curFAg;
+
+      // Models
+      const saleMod = document.getElementById('sale-model');
+      const curSaleMod = saleMod.value;
+      saleMod.innerHTML = state.inventory.map(m =>
+        `<option value="${esc(m.model)}">${esc(m.model)} — [${m.stock} left] (${fmtGHS(m.price)})</option>`
+      ).join('');
+      if (curSaleMod && state.inventory.some(m => m.model === curSaleMod)) saleMod.value = curSaleMod;
+
+      const restockMod = document.getElementById('restock-model');
+      const curResMod = restockMod.value;
+      restockMod.innerHTML = state.inventory.map(m =>
+        `<option value="${esc(m.model)}">${esc(m.model)} (Stock: ${m.stock})</option>`
+      ).join('');
+      if (curResMod && state.inventory.some(m => m.model === curResMod)) restockMod.value = curResMod;
+
+      const fMod = document.getElementById('filter-model');
+      const curFMod = fMod.value;
+      const saleModels = Array.from(new Set(state.sales.map(s => s.model))).sort();
+      fMod.innerHTML = `<option value="">All Models</option>` + saleModels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      fMod.value = curFMod;
+
+      document.getElementById('low-stock-threshold').value = state.lowStockThreshold;
+      syncSaleModelPrices();
+      syncRestockCost();
+    }
+
+    function syncSaleModelPrices() {
+      const mName = document.getElementById('sale-model').value;
+      const item = state.inventory.find(m => m.model === mName);
+      if (!item) return;
+      document.getElementById('sale-cost').value = item.cost;
+      document.getElementById('sale-price').value = item.price;
+      document.getElementById('sale-oos-warning').classList.toggle('hidden', item.stock > 0);
+      updateSalePreview();
+    }
+
+    function updateSalePreview() {
+      const cost = parseFloat(document.getElementById('sale-cost').value) || 0;
+      const price = parseFloat(document.getElementById('sale-price').value) || 0;
+      const prof = price - cost;
+      document.getElementById('prev-profit').textContent = fmtGHS(prof);
+      document.getElementById('prev-jack').textContent = fmtGHS(prof * 0.6);
+      document.getElementById('prev-skinny').textContent = fmtGHS(prof * 0.4);
+    }
+
+    function syncRestockCost() {
+      const mName = document.getElementById('restock-model').value;
+      const item = state.inventory.find(m => m.model === mName);
+      if (item) document.getElementById('restock-cost').value = item.cost;
+    }
+
+    function updateNewModelPreview() {
+      const cost = parseFloat(document.getElementById('nm-cost').value) || 0;
+      const price = parseFloat(document.getElementById('nm-price').value) || 0;
+      const prof = price - cost;
+      const roi = cost > 0 ? (prof / cost * 100).toFixed(1) : '0.0';
+      document.getElementById('nm-preview').textContent = `${fmtGHS(prof)} (${roi}% ROI)`;
+    }
+
+    function quickJumpRestock(modelName) {
+      switchTab('stock');
+      setTimeout(() => {
+        document.getElementById('restock-model').value = modelName;
+        syncRestockCost();
+        document.getElementById('restock-card').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('restock-qty').focus();
+      }, 60);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderDashboard() {
+      const st = computeMonthStats(state.selectedMonth);
+      const totalStock = state.inventory.reduce((a, m) => a + (Number(m.stock) || 0), 0);
+      const thr = state.lowStockThreshold;
+      const lowItems = state.inventory.filter(m => m.stock <= thr).sort((a, b) => a.stock - b.stock);
+
+      document.getElementById('kpi-revenue').textContent = fmtGHS(st.revenue);
+      document.getElementById('kpi-units').textContent = `${st.units} units sold`;
+      document.getElementById('kpi-gross').textContent = fmtGHS(st.gross);
+      document.getElementById('kpi-margin').textContent = `${st.margin.toFixed(1)}% margin`;
+      document.getElementById('kpi-costs').textContent = fmtGHS(st.totalCosts);
+      document.getElementById('kpi-costs-break').textContent = `T: ${st.transport} • C: ${st.charges}`;
+      document.getElementById('kpi-net').textContent = fmtGHS(st.net);
+      document.getElementById('kpi-jack').textContent = fmtGHS(st.jackNet);
+      document.getElementById('kpi-jack-gross').textContent = `Gross: ${fmtGHS(st.jackGross)}`;
+      document.getElementById('kpi-skinny').textContent = fmtGHS(st.skinnyNet);
+      document.getElementById('kpi-skinny-gross').textContent = `Gross: ${fmtGHS(st.skinnyGross)}`;
+      document.getElementById('kpi-net-roi').textContent = `${st.netROI.toFixed(2)}%`;
+      document.getElementById('kpi-gross-roi').textContent = `Gross ROI: ${st.grossROI.toFixed(2)}%`;
+      document.getElementById('dash-threshold-label').textContent = thr;
+      document.getElementById('chart-month-label').textContent = state.selectedMonth;
+
+      // Badges
+      ['dbadge-sales', 'mbadge-sales'].forEach(id => { document.getElementById(id).textContent = state.sales.length; });
+      ['dbadge-stock', 'mbadge-stock'].forEach(id => { document.getElementById(id).textContent = totalStock; });
+      ['dbadge-costs', 'mbadge-costs'].forEach(id => { document.getElementById(id).textContent = state.costs.length; });
+
+      // Watchlist
+      const wl = document.getElementById('watchlist-container');
+      if (!lowItems.length) {
+        wl.innerHTML = `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">All models are above your low-stock threshold (&gt; ${thr}).</div>`;
+      } else {
+        wl.innerHTML = lowItems.map(m => {
+          const badge = m.stock <= 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT (${m.stock})</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">LOW (${m.stock})</span>`;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-white truncate">${esc(m.model)}</p>
+                <p class="text-[10px] font-num text-slate-400">Cost ${fmtGHS(m.cost)} &bull; Sell ${fmtGHS(m.price)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${badge}
+                <button type="button" data-quick-restock="${esc(m.model)}" class="min-h-[36px] px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold cursor-pointer">Restock</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function getFilteredSales() {
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const fMonth = document.getElementById('filter-month').value;
+      const fAg = document.getElementById('filter-agent').value;
+      const fMod = document.getElementById('filter-model').value;
+      return state.sales.filter(s => {
+        if (fMonth && !(s.date || '').startsWith(fMonth)) return false;
+        if (fAg && s.agent !== fAg) return false;
+        if (fMod && s.model !== fMod) return false;
+        if (q && !`${s.date} ${s.agent} ${s.model} ${s.note || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice().reverse();
+    }
+
+    function renderSales() {
+      const filtered = getFilteredSales();
+      const rev = filtered.reduce((a, s) => a + (Number(s.price) || 0), 0);
+      const prof = filtered.reduce((a, s) => a + (Number(s.profit) || 0), 0);
+
+      document.getElementById('hist-count').textContent = filtered.length;
+      document.getElementById('hist-rev').textContent = fmtGHS(rev);
+      document.getElementById('hist-prof').textContent = fmtGHS(prof);
+      document.getElementById('hist-split').textContent = `${Math.round(prof * 0.6)} / ${Math.round(prof * 0.4)}`;
+
+      const tbody = document.getElementById('history-table-body');
+      const mCards = document.getElementById('history-mobile-cards');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">No matching sales records.</td></tr>';
+        mCards.innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No matching sales records.</div>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-slate-800/35 transition">
+          <td class="py-2.5 px-3 font-num text-slate-300 whitespace-nowrap">${esc(s.date)}</td>
+          <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${esc(s.agent)}</td>
+          <td class="py-2.5 px-3">
+            <span class="font-medium text-cyan-200">${esc(s.model)}</span>
+            ${s.note ? `<p class="text-[10px] text-slate-400">${esc(s.note)}</p>` : ''}
+          </td>
+          <td class="py-2.5 px-3 text-right font-num font-semibold text-white whitespace-nowrap">${fmtGHS(s.price)}</td>
+          <td class="py-2.5 px-3 text-right font-num font-bold text-emerald-300 whitespace-nowrap">+${fmtGHS(s.profit)}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" data-edit-sale="${esc(s.id)}" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 text-[11px] font-bold cursor-pointer">Edit</button>
+              <button type="button" data-delete-sale="${esc(s.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold cursor-pointer">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('');
+
+      mCards.innerHTML = filtered.map(s => `
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-cyan-200 truncate">${esc(s.model)}</p>
+              <p class="text-xs text-slate-400">${esc(s.agent)} &bull; <span class="font-num">${esc(s.date)}</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-sale="${esc(s.id)}" class="min-h-[38px] px-3 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-xs font-bold cursor-pointer">Edit</button>
+              <button type="button" data-delete-sale="${esc(s.id)}" class="min-h-[38px] px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">Delete</button>
+            </div>
+          </div>
+          ${s.note ? `<p class="text-xs text-slate-400 italic">"${esc(s.note)}"</p>` : ''}
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+            <div><span class="text-slate-500 block text-[10px]">PRICE</span><span class="font-num font-bold text-white">${fmtGHS(s.price)}</span></div>
+            <div><span class="text-slate-500 block text-[10px]">PROFIT</span><span class="font-num font-bold text-emerald-300">+${fmtGHS(s.profit)}</span></div>
+            <div><span class="text-slate-500 block text-[10px]">60/40</span><span class="font-num text-violet-300">${Math.round(s.profit * 0.6)}/${Math.round(s.profit * 0.4)}</span></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderStock() {
+      const thr = state.lowStockThreshold;
+      document.getElementById('inv-model-count').textContent = state.inventory.length;
+      const totalRetail = state.inventory.reduce((a, m) => a + Math.max(0, m.stock) * m.price, 0);
+      document.getElementById('inv-total-value-badge').textContent = `Retail Value: ${fmtGHS(totalRetail)}`;
+
+      const getBadge = (st) => {
+        if (st <= 0) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT</span>';
+        if (st <= thr) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">LOW</span>';
+        if (st <= thr + 2) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">WATCH</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">HEALTHY</span>';
+      };
+
+      const tbody = document.getElementById('inventory-table-body');
+      tbody.innerHTML = state.inventory.map(m => {
+        const unitProf = m.price - m.cost;
+        const val = Math.max(0, m.stock) * m.price;
+        return `
+          <tr class="hover:bg-slate-800/35 transition">
+            <td class="py-2.5 px-3.5 font-bold text-white whitespace-nowrap">${esc(m.model)}</td>
+            <td class="py-2.5 px-3 text-right font-num text-slate-400">${m.purchased}</td>
+            <td class="py-2.5 px-3 text-right font-num text-slate-300">${m.sold}</td>
+            <td class="py-2.5 px-3 text-right font-num font-extrabold ${m.stock <= 0 ? 'text-rose-400' : m.stock <= thr ? 'text-amber-300' : 'text-emerald-300'}">${m.stock}</td>
+            <td class="py-2.5 px-3 text-center">${getBadge(m.stock)}</td>
+            <td class="py-2.5 px-3 text-right font-num text-slate-300 whitespace-nowrap">${fmtGHS(m.cost)}</td>
+            <td class="py-2.5 px-3 text-right font-num text-cyan-200 whitespace-nowrap">${fmtGHS(m.price)}</td>
+            <td class="py-2.5 px-3 text-right font-num text-emerald-300 whitespace-nowrap">+${fmtGHS(unitProf)}</td>
+            <td class="py-2.5 px-3 text-right font-num font-semibold text-white whitespace-nowrap">${fmtGHS(val)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" data-quick-restock="${esc(m.model)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold cursor-pointer">+ Restock</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      const mCards = document.getElementById('inventory-mobile-cards');
+      mCards.innerHTML = state.inventory.map(m => {
+        const unitProf = m.price - m.cost;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${esc(m.model)}</p>
+                <p class="text-[11px] text-slate-400">Purchased: ${m.purchased} &bull; Sold: ${m.sold}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${getBadge(m.stock)}
+                <button type="button" data-quick-restock="${esc(m.model)}" class="min-h-[36px] px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold cursor-pointer">Restock</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+              <div><span class="text-slate-500 block text-[10px]">STOCK</span><span class="font-num font-extrabold ${m.stock <= 0 ? 'text-rose-400' : 'text-emerald-300'}">${m.stock}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">COST</span><span class="font-num text-slate-300">${m.cost}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">SELL</span><span class="font-num text-cyan-200">${m.price}</span></div>
+              <div><span class="text-slate-500 block text-[10px]">PROFIT</span><span class="font-num text-emerald-300">+${unitProf}</span></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const allLogs = [...state.restocks, ...HISTORICAL_INVOICES];
+      const logBox = document.getElementById('restock-log-container');
+      logBox.innerHTML = allLogs.map(item => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.type === 'NEW MODEL' ? 'bg-violet-500/20 text-violet-300' : item.type === 'RESTOCK' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-cyan-500/20 text-cyan-300'}">${esc(item.type)}</span>
+              <span class="font-bold text-white">${esc(item.model)}</span>
+              <span class="font-num text-slate-400">${esc(item.date)}</span>
+            </div>
+            ${item.note ? `<p class="text-[11px] text-slate-400 mt-1">${esc(item.note)}</p>` : ''}
+          </div>
+          <div class="text-right shrink-0 font-num">
+            <p class="font-bold text-emerald-300">+${item.qty} unit${item.qty === 1 ? '' : 's'}</p>
+            <p class="text-[11px] text-slate-400">${fmtGHS(item.cost)}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderCosts() {
+      const st = computeMonthStats(state.selectedMonth);
+      document.getElementById('cost-kpi-transport').textContent = fmtGHS(st.transport);
+      document.getElementById('cost-kpi-charges').textContent = fmtGHS(st.charges);
+      document.getElementById('cost-kpi-total').textContent = fmtGHS(st.totalCosts);
+      document.getElementById('cost-kpi-impact').textContent = `Jack: -${Math.round(st.totalCosts * 0.6)} • Skinny: -${Math.round(st.totalCosts * 0.4)}`;
+
+      const loggedAllTime = state.costs.reduce((a, c) => a + (Number(c.amount) || 0), 0);
+      document.getElementById('cost-kpi-alltime').textContent = fmtGHS(loggedAllTime + PRIOR_CHARGES_REF + PRIOR_TRANSPORT_REF);
+
+      const fMonth = document.getElementById('cost-filter-month').value;
+      const fCat = document.getElementById('cost-filter-cat').value;
+      const filtered = state.costs.filter(c => {
+        if (fMonth && !(c.date || '').startsWith(fMonth)) return false;
+        if (fCat && c.category !== fCat) return false;
+        return true;
+      }).slice().reverse();
+
+      const box = document.getElementById('costs-list-container');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">No extra costs logged for this filter.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(c => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.category === 'Transport' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${esc(c.category)}</span>
+              <span class="text-xs font-num text-slate-400">${esc(c.date)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-white font-medium mt-1">${esc(c.note)}</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-num font-bold text-sm ${c.category === 'Transport' ? 'text-amber-300' : 'text-rose-300'}">${fmtGHS(c.amount)}</span>
+            <button type="button" data-delete-cost="${esc(c.id)}" class="min-h-[36px] px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderReports() {
+      const st = computeMonthStats(state.selectedMonth);
+      const stockCostVal = state.inventory.reduce((a, m) => a + Math.max(0, m.stock) * m.cost, 0);
+      const stockRetailVal = state.inventory.reduce((a, m) => a + Math.max(0, m.stock) * m.price, 0);
+
+      document.getElementById('stmt-month-title').textContent = state.selectedMonth;
+      document.getElementById('stmt-generated-date').textContent = 'Updated: ' + new Date().toLocaleDateString('en-GH', { year: 'numeric', month: 'short', day: 'numeric' });
+      document.getElementById('stmt-units').textContent = st.units;
+      document.getElementById('stmt-cogs').textContent = fmtGHS(st.cogs);
+      document.getElementById('stmt-rev').textContent = fmtGHS(st.revenue);
+      document.getElementById('stmt-gross').textContent = fmtGHS(st.gross);
+      document.getElementById('stmt-transport').textContent = '-' + fmtGHS(st.transport);
+      document.getElementById('stmt-charges').textContent = '-' + fmtGHS(st.charges);
+      document.getElementById('stmt-net').textContent = fmtGHS(st.net);
+      document.getElementById('stmt-jack').textContent = fmtGHS(st.jackNet);
+      document.getElementById('stmt-skinny').textContent = fmtGHS(st.skinnyNet);
+      document.getElementById('stmt-gross-roi').textContent = `${st.grossROI.toFixed(2)}%`;
+      document.getElementById('stmt-net-roi').textContent = `${st.netROI.toFixed(2)}%`;
+      document.getElementById('stmt-stock-cost').textContent = fmtGHS(stockCostVal);
+      document.getElementById('stmt-stock-retail').textContent = fmtGHS(stockRetailVal);
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const st = computeMonthStats(state.selectedMonth);
+
+      // 1. Daily Revenue & Profit
+      const byDay = {};
+      st.mSales.forEach(s => {
+        const d = s.date || 'Unknown';
+        if (!byDay[d]) byDay[d] = { rev: 0, prof: 0 };
+        byDay[d].rev += Number(s.price) || 0;
+        byDay[d].prof += Number(s.profit) || 0;
+      });
+      const days = Object.keys(byDay).sort();
+
+      if (dailyChartInst) dailyChartInst.destroy();
+      dailyChartInst = new Chart(document.getElementById('dailyChart'), {
+        type: 'bar',
+        data: {
+          labels: days.map(d => d.slice(5)),
+          datasets: [
+            { label: 'Revenue (GH₵)', data: days.map(d => byDay[d].rev), backgroundColor: 'rgba(0, 240, 255, 0.55)', borderColor: '#00F0FF', borderWidth: 1.5, borderRadius: 6 },
+            { label: 'Gross Profit (GH₵)', data: days.map(d => byDay[d].prof), backgroundColor: 'rgba(0, 255, 157, 0.72)', borderColor: '#00FF9D', borderWidth: 1.5, borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { beginAtZero: true, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      // 2. Monthly Performance & ROI Comparison (Oct, Nov + Live Months)
+      const liveMonths = getAvailableMonths().slice().reverse();
+      const mLabels = [...HISTORICAL_BENCHMARKS.map(b => b.label), ...liveMonths];
+      const mRev = [...HISTORICAL_BENCHMARKS.map(b => b.revenue), ...liveMonths.map(m => computeMonthStats(m).revenue)];
+      const mROI = [...HISTORICAL_BENCHMARKS.map(b => b.roi), ...liveMonths.map(m => Number(computeMonthStats(m).netROI.toFixed(2)))];
+
+      if (monthlyChartInst) monthlyChartInst.destroy();
+      monthlyChartInst = new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: [
+            { label: 'Revenue (GH₵)', data: mRev, backgroundColor: 'rgba(168, 85, 247, 0.52)', borderColor: '#A855F7', borderWidth: 1.5, borderRadius: 6, yAxisID: 'y' },
+            { label: 'Net ROI (%)', data: mROI, type: 'line', borderColor: '#FFB020', backgroundColor: '#FFB020', borderWidth: 2.5, tension: 0.3, pointRadius: 4, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { beginAtZero: true, position: 'left', ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y1: { beginAtZero: true, position: 'right', ticks: { color: '#FFB020', font: { size: 10, family: 'JetBrains Mono' }, callback: v => v + '%' }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 3. Agent Sales Leaderboard
+      const byAgent = {};
+      st.mSales.forEach(s => {
+        if (!byAgent[s.agent]) byAgent[s.agent] = { rev: 0, units: 0 };
+        byAgent[s.agent].rev += Number(s.price) || 0;
+        byAgent[s.agent].units += 1;
+      });
+      const sortedAg = Object.entries(byAgent).sort((a, b) => b[1].rev - a[1].rev);
+
+      if (agentChartInst) agentChartInst.destroy();
+      agentChartInst = new Chart(document.getElementById('agentChart'), {
+        type: 'bar',
+        data: {
+          labels: sortedAg.map(([name, d]) => `${name} (${d.units})`),
+          datasets: [{
+            label: 'Revenue (GH₵)',
+            data: sortedAg.map(([, d]) => d.rev),
+            backgroundColor: 'rgba(0, 240, 255, 0.58)',
+            borderColor: '#00F0FF',
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#E2E8F0', font: { size: 11, weight: '600' } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      populateDropdowns();
+      renderDashboard();
+      renderSales();
+      renderStock();
+      renderCosts();
+      renderReports();
+      if (state.activeTab === 'dashboard') renderCharts();
+    }
+
+    // ==================== EXPORTS & SHARING ====================
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportSalesCSV() {
+      const headers = ['Date', 'Agent', 'Model', 'Cost_GHS', 'Price_GHS', 'Profit_GHS', 'Jack_60pct', 'Skinny_40pct', 'Note'];
+      const rows = state.sales.map(s => [
+        s.date, `"${String(s.agent).replace(/"/g, '""')}"`, `"${String(s.model).replace(/"/g, '""')}"`,
+        s.cost, s.price, s.profit, (s.profit * 0.6).toFixed(2), (s.profit * 0.4).toFixed(2),
+        `"${String(s.note || '').replace(/"/g, '""')}"`
+      ]);
+      downloadFile([headers.join(','), ...rows.map(r => r.join(','))].join('\n'), `PhoneShop_Sales_${state.selectedMonth}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Sales CSV exported!');
+    }
+
+    function exportInventoryCSV() {
+      const headers = ['Model', 'Purchased', 'Sold', 'In_Stock', 'Unit_Cost', 'Sell_Price', 'Unit_Profit', 'Retail_Stock_Value'];
+      const rows = state.inventory.map(m => [
+        `"${String(m.model).replace(/"/g, '""')}"`, m.purchased, m.sold, m.stock,
+        m.cost, m.price, m.price - m.cost, Math.max(0, m.stock) * m.price
+      ]);
+      downloadFile([headers.join(','), ...rows.map(r => r.join(','))].join('\n'), `PhoneShop_Inventory_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Inventory CSV exported!');
+    }
+
+    function exportCostsCSV() {
+      const headers = ['Date', 'Category', 'Amount_GHS', 'Note'];
+      const rows = state.costs.map(c => [c.date, c.category, c.amount, `"${String(c.note || '').replace(/"/g, '""')}"`]);
+      downloadFile([headers.join(','), ...rows.map(r => r.join(','))].join('\n'), `PhoneShop_ExtraCosts_${state.selectedMonth}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Extra Costs CSV exported!');
+    }
+
+    async function shareWhatsAppSummary() {
+      const st = computeMonthStats(state.selectedMonth);
+      const totalStock = state.inventory.reduce((a, m) => a + (Number(m.stock) || 0), 0);
+      const low = state.inventory.filter(m => m.stock <= state.lowStockThreshold).map(m => `${m.model} (${m.stock})`).join(', ');
+      const text = [
+        `PhoneShop Monthly Report (${state.selectedMonth})`,
+        `• Units Sold: ${st.units} | Revenue: ${fmtGHS(st.revenue)}`,
+        `• Gross Profit: ${fmtGHS(st.gross)} | Extra Costs: ${fmtGHS(st.totalCosts)}`,
+        `• Net Profit: ${fmtGHS(st.net)} (Net ROI: ${st.netROI.toFixed(2)}%)`,
+        `• Jack (60%): ${fmtGHS(st.jackNet)} | Skinny (40%): ${fmtGHS(st.skinnyNet)}`,
+        `• Stock Left: ${totalStock} units`,
+        `• Low/Out Stock: ${low || 'None'}`
+      ].join('\n');
+
+      if (navigator.share) {
+        try { await navigator.share({ title: 'PhoneShop Monthly Report', text }); return; }
+        catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Summary copied! Paste into WhatsApp.');
+    }
+
+    // ==================== EVENT WIRING ====================
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+
+    if (window.visualViewport) {
+      const baseH = window.innerHeight;
+      window.visualViewport.addEventListener('resize', () => {
+        const nav = document.getElementById('mobileBottomNav');
+        if (nav) nav.style.display = window.visualViewport.height < baseH * 0.78 ? 'none' : '';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('sale-date').value = '2026-12-17';
+      document.getElementById('cost-date').value = '2026-12-17';
+      document.getElementById('custom-sync-url').value = customSyncUrl;
+
+      const localSnapshot = await loadLocalCache();
+      switchTab('dashboard');
+      renderAll();
+      await initCloudSync(localSnapshot);
+
+      // Explicit Save Now & Status Pill Retry
+      document.getElementById('btn-save-now').addEventListener('click', () => persistState(true));
+      document.getElementById('sync-status-pill').addEventListener('click', () => persistState(true));
+
+      // Cloud Sync Settings Modal triggers
+      ['btn-cloud-settings', 'btn-banner-cloud', 'btn-rep-cloud-settings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => openModal('cloudSyncModal'));
+      });
+      document.getElementById('btn-dismiss-warning').addEventListener('click', () => {
+        document.getElementById('storage-warning-banner').classList.add('hidden');
+      });
+      document.getElementById('btn-save-sync-url').addEventListener('click', async () => {
+        const url = document.getElementById('custom-sync-url').value.trim();
+        if (!url) return showToast('Please paste a valid URL.', true);
+        customSyncUrl = url;
+        try { localStorage.setItem(CUSTOM_SYNC_KEY, url); } catch {}
+        closeModal('cloudSyncModal');
+        checkStorageWarning(true);
+        await persistState(true);
+      });
+      document.getElementById('btn-clear-sync-url').addEventListener('click', () => {
+        customSyncUrl = '';
+        document.getElementById('custom-sync-url').value = '';
+        try { localStorage.removeItem(CUSTOM_SYNC_KEY); } catch {}
+        closeModal('cloudSyncModal');
+        checkStorageWarning(cloudReady);
+        showToast('Disconnected custom Cloud Sync URL.');
+      });
+      document.getElementById('btn-copy-gas').addEventListener('click', () => {
+        const text = document.getElementById('gas-snippet').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Google Apps Script copied!');
+      });
+
+      // Edit Sale Preview & Modal
+      function updateEditSalePreview() {
+        const c = parseFloat(document.getElementById('edit-sale-cost').value) || 0;
+        const p = parseFloat(document.getElementById('edit-sale-price').value) || 0;
+        const prof = p - c;
+        document.getElementById('edit-prev-profit').textContent = fmtGHS(prof);
+        document.getElementById('edit-prev-jack').textContent = fmtGHS(prof * 0.6);
+        document.getElementById('edit-prev-skinny').textContent = fmtGHS(prof * 0.4);
+      }
+      document.getElementById('edit-sale-cost').addEventListener('input', updateEditSalePreview);
+      document.getElementById('edit-sale-price').addEventListener('input', updateEditSalePreview);
+
+      function openEditSaleModal(saleId) {
+        const s = state.sales.find(x => x.id === saleId);
+        if (!s) return;
+        const allAgents = Array.from(new Set([...DEFAULT_AGENTS, ...state.agents, s.agent])).sort();
+        const agSel = document.getElementById('edit-sale-agent');
+        agSel.innerHTML = allAgents.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+        agSel.value = s.agent;
+
+        const modSel = document.getElementById('edit-sale-model');
+        const canonCurrent = canonicalModel(s.model);
+        const modOptions = state.inventory.map(m => `<option value="${esc(m.model)}">${esc(m.model)} [${m.stock} left]</option>`);
+        if (!state.inventory.some(m => m.model === canonCurrent)) {
+          modOptions.unshift(`<option value="${esc(s.model)}">${esc(s.model)}</option>`);
+        }
+        modSel.innerHTML = modOptions.join('');
+        modSel.value = state.inventory.some(m => m.model === canonCurrent) ? canonCurrent : s.model;
+
+        document.getElementById('edit-sale-id').value = s.id;
+        document.getElementById('edit-sale-date').value = s.date;
+        document.getElementById('edit-sale-cost').value = s.cost;
+        document.getElementById('edit-sale-price').value = s.price;
+        document.getElementById('edit-sale-note').value = s.note || '';
+        updateEditSalePreview();
+        openModal('editSaleModal');
+      }
+
+      document.getElementById('editSaleForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-sale-id').value;
+        const s = state.sales.find(x => x.id === id);
+        if (!s) return;
+
+        const oldCanon = canonicalModel(s.model);
+        const newModel = document.getElementById('edit-sale-model').value;
+        const newCanon = canonicalModel(newModel);
+
+        if (oldCanon !== newCanon) {
+          const oldInv = state.inventory.find(m => m.model === oldCanon);
+          if (oldInv) { oldInv.sold = Math.max(0, oldInv.sold - 1); oldInv.stock += 1; }
+          const newInv = state.inventory.find(m => m.model === newCanon);
+          if (newInv) { newInv.sold += 1; newInv.stock -= 1; }
+        }
+
+        s.date = document.getElementById('edit-sale-date').value;
+        s.agent = document.getElementById('edit-sale-agent').value;
+        s.model = newModel;
+        s.cost = parseFloat(document.getElementById('edit-sale-cost').value) || 0;
+        s.price = parseFloat(document.getElementById('edit-sale-price').value) || 0;
+        s.profit = Number((s.price - s.cost).toFixed(2));
+        s.note = document.getElementById('edit-sale-note').value.trim();
+
+        closeModal('editSaleModal');
+        await persistState(true, `Updated sale: ${s.model} (${fmtGHS(s.price)})`);
+      });
+
+      // Delegated clicks
+      document.body.addEventListener('click', async (e) => {
+        const tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+
+        const closeBtn = e.target.closest('[data-close-modal]');
+        if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+
+        const rsBtn = e.target.closest('[data-quick-restock]');
+        if (rsBtn) { quickJumpRestock(rsBtn.dataset.quickRestock); return; }
+
+        const editSale = e.target.closest('[data-edit-sale]');
+        if (editSale) { openEditSaleModal(editSale.dataset.editSale); return; }
+
+        const delSale = e.target.closest('[data-delete-sale]');
+        if (delSale) {
+          pendingDeleteSaleId = delSale.dataset.deleteSale;
+          const s = state.sales.find(x => x.id === pendingDeleteSaleId);
+          document.getElementById('delete-sale-desc').textContent = s
+            ? `Delete ${s.model} sold by ${s.agent} (${fmtGHS(s.price)}) and restore +1 unit to stock?`
+            : 'Delete this sale and restore +1 unit to stock?';
+          openModal('deleteSaleModal');
+          return;
+        }
+
+        const delCost = e.target.closest('[data-delete-cost]');
+        if (delCost) {
+          const cid = delCost.dataset.deleteCost;
+          const idx = state.costs.findIndex(c => c.id === cid);
+          if (idx !== -1) {
+            state.costs.splice(idx, 1);
+            await persistState(true, 'Extra cost deleted.');
+          }
+        }
+      });
+
+      // Month selectors
+      ['dash-month-select', 'report-month-select'].forEach(id => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.selectedMonth = e.target.value;
+          renderAll();
+        });
+      });
+
+      // Low-stock threshold
+      document.getElementById('low-stock-threshold').addEventListener('change', async (e) => {
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.lowStockThreshold = val;
+        await persistState(true, `Low-stock alert threshold set to ≤ ${val}.`);
+      });
+
+      // Header & Report buttons
+      document.getElementById('btn-install-app').addEventListener('click', () => {
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); }
+        else openModal('installModal');
+      });
+      document.getElementById('btn-header-share').addEventListener('click', shareWhatsAppSummary);
+      document.getElementById('btn-report-share').addEventListener('click', shareWhatsAppSummary);
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+      document.getElementById('btn-export-sales-csv').addEventListener('click', exportSalesCSV);
+      document.getElementById('btn-rep-csv-sales').addEventListener('click', exportSalesCSV);
+      document.getElementById('btn-rep-csv-inv').addEventListener('click', exportInventoryCSV);
+      document.getElementById('btn-rep-csv-costs').addEventListener('click', exportCostsCSV);
+      document.getElementById('btn-open-reset').addEventListener('click', () => openModal('resetModal'));
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        downloadFile(JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          inventory: state.inventory, sales: state.sales, costs: state.costs,
+          restocks: state.restocks, agents: state.agents, lowStockThreshold: state.lowStockThreshold
+        }, null, 2), `phoneshop_backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        showToast('JSON backup downloaded.');
+      });
+
+      // Filters
+      ['filter-search', 'filter-month', 'filter-agent', 'filter-model'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'filter-search' ? 'input' : 'change', renderSales);
+      });
+      ['cost-filter-month', 'cost-filter-cat'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderCosts);
+      });
+
+      // Sale Form
+      document.getElementById('sale-agent').addEventListener('change', () => {
+        const isNew = document.getElementById('sale-agent').value === '__NEW__';
+        document.getElementById('custom-agent-wrap').classList.toggle('hidden', !isNew);
+        document.getElementById('sale-custom-agent').required = isNew;
+      });
+      document.getElementById('sale-model').addEventListener('change', syncSaleModelPrices);
+      document.getElementById('sale-cost').addEventListener('input', updateSalePreview);
+      document.getElementById('sale-price').addEventListener('input', updateSalePreview);
+
+      document.getElementById('saleForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const date = document.getElementById('sale-date').value || '2026-12-17';
+        let agent = document.getElementById('sale-agent').value;
+        if (agent === '__NEW__') {
+          agent = document.getElementById('sale-custom-agent').value.trim();
+          if (!agent) return showToast('Enter new agent name.', true);
+          if (!state.agents.includes(agent)) { state.agents.push(agent); state.agents.sort(); }
+        }
+        const model = document.getElementById('sale-model').value;
+        const cost = parseFloat(document.getElementById('sale-cost').value) || 0;
+        const price = parseFloat(document.getElementById('sale-price').value) || 0;
+        const note = document.getElementById('sale-note').value.trim();
+        const profit = Number((price - cost).toFixed(2));
+
+        state.sales.push({ id: 'sale_' + Date.now(), date, agent, model, cost, price, profit, note });
+        const canon = canonicalModel(model);
+        const inv = state.inventory.find(m => m.model === canon);
+        if (inv) { inv.sold += 1; inv.stock -= 1; }
+
+        document.getElementById('sale-note').value = '';
+        document.getElementById('sale-custom-agent').value = '';
+        document.getElementById('custom-agent-wrap').classList.add('hidden');
+        state.selectedMonth = date.slice(0, 7);
+        await persistState(true, `Sale logged: ${model} by ${agent} (+${fmtGHS(profit)})`);
+      });
+
+      // Confirm Delete Sale
+      document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+        if (!pendingDeleteSaleId) return;
+        const idx = state.sales.findIndex(s => s.id === pendingDeleteSaleId);
+        if (idx !== -1) {
+          const removed = state.sales.splice(idx, 1)[0];
+          const canon = canonicalModel(removed.model);
+          const inv = state.inventory.find(m => m.model === canon);
+          if (inv) { inv.sold = Math.max(0, inv.sold - 1); inv.stock += 1; }
+          await persistState(true, `Deleted ${removed.model} & restored +1 stock to ${canon}.`);
+        }
+        pendingDeleteSaleId = null;
+        closeModal('deleteSaleModal');
+      });
+
+      // Restock Form
+      document.getElementById('restock-model').addEventListener('change', syncRestockCost);
+      document.getElementById('restockForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const model = document.getElementById('restock-model').value;
+        const qty = parseInt(document.getElementById('restock-qty').value, 10) || 0;
+        const cost = parseFloat(document.getElementById('restock-cost').value) || 0;
+        const newPrice = parseFloat(document.getElementById('restock-price').value);
+        const note = document.getElementById('restock-note').value.trim();
+        if (qty <= 0) return;
+
+        const item = state.inventory.find(m => m.model === model);
+        if (!item) return;
+        item.purchased += qty;
+        item.stock += qty;
+        item.cost = cost;
+        if (!isNaN(newPrice) && newPrice > 0) item.price = newPrice;
+
+        state.restocks.unshift({
+          id: 'rs_' + Date.now(), type: 'RESTOCK', date: new Date().toISOString().slice(0, 10),
+          model, qty, cost, note
+        });
+        document.getElementById('restock-qty').value = 1;
+        document.getElementById('restock-price').value = '';
+        document.getElementById('restock-note').value = '';
+        await persistState(true, `Restocked +${qty} × ${model} (Now ${item.stock} in stock).`);
+      });
+
+      // Add New Model Form
+      document.getElementById('nm-cost').addEventListener('input', updateNewModelPreview);
+      document.getElementById('nm-price').addEventListener('input', updateNewModelPreview);
+      document.getElementById('newModelForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nm-name').value.trim();
+        const qty = parseInt(document.getElementById('nm-qty').value, 10) || 0;
+        const cost = parseFloat(document.getElementById('nm-cost').value) || 0;
+        const price = parseFloat(document.getElementById('nm-price').value) || 0;
+        if (!name) return;
+        if (state.inventory.some(m => m.model.toLowerCase() === name.toLowerCase())) {
+          return showToast(`"${name}" already exists! Use Restock instead.`, true);
+        }
+        state.inventory.push({ model: name, purchased: qty, sold: 0, stock: qty, cost, price });
+        state.restocks.unshift({
+          id: 'nm_' + Date.now(), type: 'NEW MODEL', date: new Date().toISOString().slice(0, 10),
+          model: name, qty, cost, note: `New catalog model • Sell @ ${fmtGHS(price)}`
+        });
+        document.getElementById('newModelForm').reset();
+        document.getElementById('nm-qty').value = 1;
+        updateNewModelPreview();
+        await persistState(true, `Added new model "${name}" (${qty} in stock).`);
+      });
+
+      // Extra Cost Form
+      document.getElementById('costForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const date = document.getElementById('cost-date').value || '2026-12-17';
+        const category = document.getElementById('cost-category').value;
+        const amount = parseFloat(document.getElementById('cost-amount').value) || 0;
+        const note = document.getElementById('cost-note').value.trim();
+        if (amount <= 0) return;
+
+        state.costs.push({ id: 'exp_' + Date.now(), date, category, amount, note });
+        document.getElementById('cost-amount').value = '';
+        document.getElementById('cost-note').value = '';
+        state.selectedMonth = date.slice(0, 7);
+        await persistState(true, `Logged ${category}: ${fmtGHS(amount)}`);
+      });
+
+      // Restore JSON
+      document.getElementById('input-restore-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const p = JSON.parse(reader.result);
+            if (!Array.isArray(p.inventory) || !Array.isArray(p.sales)) return showToast('Invalid JSON backup.', true);
+            state.inventory = p.inventory;
+            state.sales = p.sales;
+            state.costs = Array.isArray(p.costs) ? p.costs : [];
+            state.restocks = Array.isArray(p.restocks) ? p.restocks : [];
+            state.agents = Array.isArray(p.agents) && p.agents.length ? p.agents : JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+            if (typeof p.lowStockThreshold === 'number') state.lowStockThreshold = p.lowStockThreshold;
+            await persistState(true, 'Backup restored & synced!');
+          } catch {
+            showToast('Could not parse JSON file.', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset Baseline
+      document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
+        state.inventory = JSON.parse(JSON.stringify(BASELINE_INVENTORY));
+        state.sales = JSON.parse(JSON.stringify(BASELINE_SALES));
+        state.costs = JSON.parse(JSON.stringify(BASELINE_COSTS));
+        state.restocks = [];
+        state.agents = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+        state.lowStockThreshold = 2;
+        state.selectedMonth = '2026-12';
+        closeModal('resetModal');
+        await persistState(true, 'Restored to exact Excel baseline!');
+      });
+    });
+  </script>
+</body>
+</html>
